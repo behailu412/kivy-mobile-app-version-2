@@ -1,0 +1,43 @@
+# ============================================================
+# BY Downloader - Android APK Build (Google Colab)
+# Uses updated main.py + buildozer.spec
+# ============================================================
+
+# --- Step 1: Mount Google Drive ---
+from google.colab import drive
+drive.mount('/content/drive')
+
+# --- Step 2: Prepare clean working directory ---
+%cd /content/
+!rm -rf myapp
+!mkdir myapp
+
+# IMPORTANT:
+# Your updated project (with the latest main.py, buildozer.spec,
+# AbyssinicaSIL-Regular.ttf, logo.jpg, presplash.png, etc.)
+# must be in:  MyDrive/app/
+!cp -r /content/drive/MyDrive/app/* /content/myapp/
+
+%cd /content/myapp/
+!ls
+
+# --- Step 3: Install system dependencies required by Buildozer/p4a ---
+!apt-get update -y
+!apt-get install -y git zip unzip openjdk-17-jdk python3-pip \
+    autoconf libtool pkg-config zlib1g-dev libncurses5-dev \
+    libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
+
+# --- Step 4: Install Buildozer and Cython (version compatible with p4a) ---
+!python3 -m pip install --upgrade pip
+!python3 -m pip install --upgrade "Cython==0.29.33" buildozer
+
+# --- Step 5: (Recommended) Clean previous builds ---
+!buildozer android clean
+
+# --- Step 6: Build the APK (this step can take 15–30+ minutes) ---
+!buildozer -v android debug
+
+# --- Step 7: Copy the generated APK back to Google Drive ---
+# The APK will usually be named like: bydownloader-1.0.0-*-debug.apk
+!cp bin/*.apk /content/drive/MyDrive/
+!ls -la /content/drive/MyDrive/*.apk
